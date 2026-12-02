@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "All-format desktop Image Converter with macOS-style frosted glass UI for Windows, macOS, and Linux.",
   "main": "src/main/main.js",
-  "author": "Tanveer",
+  "author": "Tanveer <tanveersadiq@gmail.com>",
+  "homepage": "https://github.com/mtsadiq/image-converter",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -66,6 +67,7 @@
     },
     "linux": {
       "category": "Graphics",
+      "maintainer": "Tanveer <tanveersadiq@gmail.com>",
       "target": [
         {
           "target": "deb",
