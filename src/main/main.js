@@ -149,7 +149,14 @@ ipcMain.handle("convert:run", async (_event, options) => {
       }
     },
     trashItem: async (filePath) => {
-      await shell.trashItem(filePath);
+      try {
+        await shell.trashItem(filePath);
+      } catch {
+        // Virtual/cloud drives (e.g. Google Drive G:\) and network shares do not
+        // support the local Windows Recycle Bin. Removing the file directly lets
+        // Google Drive move it to Google Drive's Trash instead.
+        await fs.promises.unlink(filePath);
+      }
     }
   });
 
