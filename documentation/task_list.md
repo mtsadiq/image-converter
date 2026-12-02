@@ -14,4 +14,4 @@
 
 ## Phase 4: Cross-Platform Installers (`.exe`, `.dmg`, `.deb`) & Public GitHub Upload
 - [x] **4.1** Add `README.md`, `.gitignore`, `LICENSE`, and GitHub Actions workflow (`.github/workflows/release.yml`) to automatically build Windows `.exe`, macOS `.dmg`, and Linux `.deb` installers.
-- [ ] **4.2** Initialize Git repository, push to a public GitHub repository, and trigger the release build so `.exe`, `.dmg`, and `.deb` are published for download.
+- [x] **4.2** Initialize Git repository, push to a public GitHub repository, and trigger the release build so `.exe`, `.dmg`, and `.deb` are published for download.
