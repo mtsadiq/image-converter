@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Image Converter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Pinned macOS-Style Glass Title Bar -->
+    <header class="titlebar">
+      <div class="window-controls" aria-label="Window controls">
+        <button class="tl tl-red" id="btnClose" title="Close" aria-label="Close window"></button>
+        <button class="tl tl-yellow" id="btnMinimize" title="Minimize" aria-label="Minimize window"></button>
+        <button class="tl tl-green" id="btnMaximize" title="Maximize" aria-label="Maximize window"></button>
+      </div>
+
+      <h1 class="app-title">
+        <span class="app-icon" aria-hidden="true">✦</span>
+        Image Converter
+      </h1>
+
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="Switch color theme">
+        <span id="themeIcon" aria-hidden="true">☀️</span>
+        <span id="themeText">Light</span>
+      </button>
+    </header>
+
+    <!-- Scrollable Middle Workspace -->
+    <main class="content">
+      <!-- Left Panel: Drop Zone + Queue -->
+      <section class="panel panel-left" aria-label="Image Queue">
+        <div class="dropzone" id="dropzone" aria-label="Drop images or folders here">
+          <div class="drop-icon" aria-hidden="true">🖼️</div>
+          <h2>Drop images or folders here</h2>
+          <p>Supports JPG, PNG, WEBP, HEIC, AVIF, BMP, TIFF, GIF, ICO, SVG &amp; more</p>
+          <div class="drop-actions">
+            <button class="btn-glass" id="btnAddFiles" type="button">+ Add Files</button>
+            <button class="btn-glass" id="btnAddFolder" type="button">📁 Add Folder</button>
+          </div>
+        </div>
+
+        <div class="glass-card queue-card">
+          <div class="card-header">
+            <span class="card-title">Queue (<span id="fileCount">0</span>)</span>
+            <button class="btn-link" id="btnClearAll" type="button">Clear All</button>
+          </div>
+          <div class="file-list" id="fileList" role="list"></div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Conversion Settings -->
+      <section class="panel panel-right" aria-label="Conversion Settings">
+        <div class="glass-card settings-card">
+          <div class="card-header">
+            <span class="card-title">Conversion Settings</span>
+          </div>
+
+          <!-- Format Picker -->
+          <div class="setting-group">
+            <div class="setting-label">
+              <span>Convert To</span>
+              <span class="label-value" id="selectedFormatLabel">WEBP</span>
+            </div>
+            <div class="format-grid" id="formatGrid" role="group" aria-label="Output format">
+              <button class="format-btn" type="button" data-fmt="JPG" aria-pressed="false">JPG</button>
+              <button class="format-btn" type="button" data-fmt="PNG" aria-pressed="false">PNG</button>
+              <button class="format-btn active" type="button" data-fmt="WEBP" aria-pressed="true">WEBP</button>
+              <button class="format-btn" type="button" data-fmt="AVIF" aria-pressed="false">AVIF</button>
+              <button class="format-btn" type="button" data-fmt="HEIC" aria-pressed="false">HEIC</button>
+              <button class="format-btn" type="button" data-fmt="BMP" aria-pressed="false">BMP</button>
+              <button class="format-btn" type="button" data-fmt="TIFF" aria-pressed="false">TIFF</button>
+              <button class="format-btn" type="button" data-fmt="GIF" aria-pressed="false">GIF</button>
+              <button class="format-btn" type="button" data-fmt="ICO" aria-pressed="false">ICO</button>
+            </div>
+          </div>
+
+          <!-- Quality Slider -->
+          <div class="setting-group">
+            <div class="setting-label">
+              <label for="qualitySlider">Image Quality</label>
+              <span class="label-value" id="qualityValue">85%</span>
+            </div>
+            <div class="slider-wrap" id="qualityWrap">
+              <input type="range" id="qualitySlider" min="10" max="100" value="85" />
+              <div class="slider-hints">
+                <span>Smaller file</span>
+                <span id="qualityNote">High quality</span>
+                <span>Best quality</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Location -->
+          <div class="setting-group">
+            <div class="setting-label"><span>Save Location</span></div>
+            <div class="segmented" role="group" aria-label="Save location">
+              <button class="seg-btn active" type="button" id="locSame" aria-pressed="true">Same Folder</button>
+              <button class="seg-btn" type="button" id="locCustom" aria-pressed="false">Custom Folder</button>
+            </div>
+            <div class="custom-folder-row" id="customFolderRow">
+              <input class="folder-input" id="customFolderInput" type="text" placeholder="Choose a destination folder..." readonly />
+              <button class="btn-glass btn-compact" id="btnBrowseFolder" type="button">Browse</button>
+            </div>
+          </div>
+
+          <!-- Original Files Handling -->
+          <div class="setting-group">
+            <div class="setting-label"><span>Original Files</span></div>
+            <div class="segmented" role="group" aria-label="Original files handling">
+              <button class="seg-btn active" type="button" id="origKeep" aria-pressed="true">Keep Original</button>
+              <button class="seg-btn" type="button" id="origTrash" aria-pressed="false">Move to Recycle Bin</button>
+            </div>
+            <div class="hint-box" id="trashHint">
+              ♻️ Original files will be safely moved to the <span id="trashNameHint">Windows Recycle Bin</span> after each successful conversion.
+            </div>
+          </div>
+
+          <!-- Rename Converted Files -->
+          <div class="setting-group">
+            <label class="toggle-row" for="renameToggle">
+              <span class="toggle-row-label">✏️ Rename converted files</span>
+              <input type="checkbox" class="mac-checkbox" id="renameToggle" />
+            </label>
+            <div class="rename-panel" id="renamePanel">
+              <div class="segmented" role="group" aria-label="Rename mode">
+                <button class="seg-btn active" type="button" id="renameReplace" aria-pressed="true">Custom Name</button>
+                <button class="seg-btn" type="button" id="renameKeep" aria-pressed="false">Keep Original + Add</button>
+              </div>
+
+              <div class="field-col">
+                <label class="field-mini-label" for="renamePrefix">Prefix text</label>
+                <input
+                  class="text-input"
+                  id="renamePrefix"
+                  type="text"
+                  value="image-"
+                  placeholder="e.g. solvurs-tours-"
+                />
+              </div>
+
+              <div class="field-col">
+                <label class="field-mini-label" for="renameSuffixText">Suffix text (optional)</label>
+                <input
+                  class="text-input"
+                  id="renameSuffixText"
+                  type="text"
+                  value=""
+                  placeholder="e.g. -web or -hd"
+                />
+              </div>
+
+              <div class="rename-num-row">
+                <label class="sub-check" for="numberSuffixToggle">
+                  <input type="checkbox" class="mac-checkbox" id="numberSuffixToggle" checked />
+                  <span>Add auto number</span>
+                </label>
+                <div class="start-num-wrap" id="startNumWrap">
+                  <label class="field-mini-label" for="startNumber">Start at:</label>
+                  <input
+                    class="num-input"
+                    id="startNumber"
+                    type="number"
+                    value="1"
+                    min="0"
+                  />
+                </div>
+              </div>
+
+              <div class="hint-box" id="duplicateHint">
+                ⚠️ Multiple files with the same custom name will automatically get a number added so none are overwritten.
+              </div>
+
+              <div class="preview-pill">
+                <span>Preview:</span>
+                <strong id="renamePreview">image-1.webp</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Open Destination Folder -->
+          <div class="setting-group">
+            <label class="toggle-row" for="openFolderToggle">
+              <span class="toggle-row-label">📂 Open destination folder after conversion</span>
+              <input type="checkbox" class="mac-checkbox" id="openFolderToggle" checked />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pinned Bottom Action Bar -->
+    <footer class="footer">
+      <div class="footer-info">
+        <div id="statusText" aria-live="polite">Add images or drop a folder to get started</div>
+        <div class="progress-bar-wrap" id="progressWrap" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <button class="btn-primary" id="convertBtn" type="button" disabled>Convert Images</button>
+    </footer>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
