@@ -45,7 +45,7 @@
         <div class="glass-card queue-card">
           <div class="card-header">
             <span class="card-title">Queue (<span id="fileCount">0</span>)</span>
-            <button class="btn-link" id="btnClearAll" type="button">Clear All</button>
+            <button class="btn-clear-queue" id="btnClearAll" type="button" disabled>🗑️ Clear Queue</button>
           </div>
           <div class="file-list" id="fileList" role="list"></div>
         </div>
@@ -185,6 +185,14 @@
             <label class="toggle-row" for="openFolderToggle">
               <span class="toggle-row-label">📂 Open destination folder after conversion</span>
               <input type="checkbox" class="mac-checkbox" id="openFolderToggle" checked />
+            </label>
+          </div>
+
+          <!-- Auto-Clear Queue -->
+          <div class="setting-group">
+            <label class="toggle-row" for="autoClearToggle">
+              <span class="toggle-row-label">🧹 Auto-clear queue after conversion</span>
+              <input type="checkbox" class="mac-checkbox" id="autoClearToggle" checked />
             </label>
           </div>
         </div>

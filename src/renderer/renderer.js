@@ -36,6 +36,8 @@ const startNumWrap = document.getElementById("startNumWrap");
 const duplicateHint = document.getElementById("duplicateHint");
 const renamePreview = document.getElementById("renamePreview");
 const openFolderToggle = document.getElementById("openFolderToggle");
+const autoClearToggle = document.getElementById("autoClearToggle");
+const btnClearAll = document.getElementById("btnClearAll");
 
 // OS-specific Recycle Bin / Trash wording
 const platform = window.converterAPI ? window.converterAPI.platform : "win32";
@@ -102,6 +104,7 @@ function updateRenameState() {
 // Render Queue
 function renderFiles() {
   fileCountEl.textContent = files.length;
+  btnClearAll.disabled = files.length === 0 || isConverting;
 
   if (files.length === 0) {
     fileListEl.innerHTML = `<div class="empty-state">No images added yet.<br/>Drag &amp; drop files or folders above, or click <strong>+ Add Files</strong>.</div>`;
@@ -402,19 +405,22 @@ convertBtn.addEventListener("click", async () => {
   try {
     const summary = await window.converterAPI.convertImages(options);
     progressFillEl.style.width = "100%";
-    if (summary.failed === 0) {
-      statusTextEl.textContent =
-        `✅ Converted ${summary.succeeded} image${summary.succeeded !== 1 ? "s" : ""} to ${selectedFormat}!` +
-        (options.deleteOriginal ? ` (Originals moved to ${isWin ? "Recycle Bin" : "Trash"})` : "");
-    } else {
-      statusTextEl.textContent = `⚠️ Done: ${summary.succeeded} succeeded, ${summary.failed} failed (hover Error badge for details).`;
+    const doneMsg = summary.failed === 0
+      ? `✅ Converted ${summary.succeeded} image${summary.succeeded !== 1 ? "s" : ""} to ${selectedFormat}!` +
+        (options.deleteOriginal ? ` (Originals moved to ${isWin ? "Recycle Bin" : "Trash"})` : "")
+      : `⚠️ Done: ${summary.succeeded} succeeded, ${summary.failed} failed (hover Error badge for details).`;
+
+    if (autoClearToggle.checked && summary.succeeded > 0) {
+      files = files.filter(f => f.status !== "Done");
     }
-  } catch (err) {
-    statusTextEl.textContent = `❌ Conversion error: ${err.message || err}`;
-  } finally {
+
     isConverting = false;
-    convertBtn.disabled = false;
-    convertBtn.textContent = `Convert ${files.length} Image${files.length > 1 ? "s" : ""}`;
+    renderFiles();
+    statusTextEl.textContent = doneMsg;
+  } catch (err) {
+    isConverting = false;
+    renderFiles();
+    statusTextEl.textContent = `❌ Conversion error: ${err.message || err}`;
   }
 });
 
